@@ -1,70 +1,85 @@
-# Writing Content
+# Writing a page
 
-## Page Frontmatter
+## Header
 
-Every page should have a `description` for search and SEO:
+```asciidoc
+= Install
+:page-type: how-to
+:description: Install the application as a jar, a native binary or a container, and connect a database.
 
-```yaml
----
-description: Brief description of what this page covers.
----
+One or two sentences that say what the page covers and who it is for.
 ```
 
-## Homepage (index.md)
+- The document title is the page's only `h1`. Sections start at `==`.
+- `:page-type:` is one of `tutorial`, `how-to`, `reference`, `explanation`. One type per
+  page; split a page that needs two.
+- `:description:` is one sentence. It becomes the lead paragraph, the `<meta
+  name="description">` and the entry on the generated landing page.
+- Headings in sentence case.
 
-Structure the homepage to orient new visitors:
+## Links
 
-1. **Hero** — project name, one-line tagline, logo
-2. **What it is** — 2-3 sentence explanation
-3. **Key differentiator** — what makes this different (use an admonition)
-4. **Analogy or quick start** — make the concept accessible
-5. **Overview table** — categories, counts, links to sections
-6. **Quick links** — "Get Started" and "View on GitHub" buttons
+- To another page: `xref:install.adoc[Install]`. With empty text, `xref:install.adoc[]`,
+  the converter fills in the target page's title.
+- To a section: `xref:install.adoc#databases[the database section]`. Give the section an
+  explicit id (`[#databases]` above the heading) rather than relying on the generated one.
+- External: `https://quarkus.io/[Quarkus]`.
+- The build fails on a link to a missing page or a missing fragment.
 
-## Content Pages
+## Blocks
 
-- Start with a level-1 heading matching the nav label
-- Use level-2 headings for major sections, level-3 for subsections
-- Keep paragraphs short — 2-4 sentences
-- Use tables for reference data (fields, commands, options)
-- Use admonitions for callouts:
-  ```markdown
-  !!! info "Title"
-      Content goes here.
+Code names its language; plain output uses `text`:
 
-  !!! warning
-      Important caveat.
+```asciidoc
+[source,bash]
+----
+./gradlew build
+----
+```
 
-  !!! tip
-      Helpful suggestion.
-  ```
-- Use code blocks with language tags for all code:
-  ````markdown
-  ```yaml
-  key: value
-  ```
-  ````
-- Use tabs for multi-language or multi-platform examples:
-  ```markdown
-  === "Linux"
-      ```bash
-      sudo apt install package
-      ```
+Admonitions render as a label on an accent border (no icon font):
 
-  === "macOS"
-      ```bash
-      brew install package
-      ```
-  ```
+```asciidoc
+NOTE: Keycloak is needed for anything that is not anonymous.
 
-## Cross-References
+WARNING: Do not run two instances against one Derby directory.
+```
 
-- Link to other pages using relative paths: `[Topic Name](section/topic.md)`
-- Link to sections with anchors: `[Error Handling](tools/hery.md#error-handling)`
-- Avoid absolute URLs for internal links — they break in local dev
+Tables for reference data:
 
-## File Naming
+```asciidoc
+[cols="1,2"]
+|===
+| Key | Meaning
 
-- Lowercase, hyphen-separated: `api-gateway.md`, `getting-started.md`
-- Match the conceptual hierarchy: `application-cache-redis.md` for nested topics
-- Keep names short but descriptive
+| `quarkus.http.port`
+| The HTTP port.
+|===
+```
+
+A text alternative for a diagram, collapsed by default:
+
+```asciidoc
+image::c4-context.svg[System context diagram,align="center"]
+
+.Text alternative
+[%collapsible]
+====
+* A user calls the REST API.
+* The application reads and writes the database.
+====
+```
+
+Includes resolve from `pages/`: `include::partial$attributes.adoc[]` is not supported;
+use `include::includes/attributes.adoc[]` with the file under `pages/includes/`.
+
+## Prose
+
+- Plain language, one idea per sentence, sentences of twenty words or fewer.
+- Active voice, present tense. Name who acts.
+- Condition before action: "If X, do Y."
+- One term per concept, the same word in prose and code. Spell out an abbreviation on
+  first use.
+- No filler ("simply", "just", "in order to", "various").
+- Procedures: one instruction per numbered step.
+- Requirement keywords MUST/SHOULD/MAY only in capitals and only with their BCP 14 meaning.

@@ -1,77 +1,56 @@
-# Custom Styling
+# Styling
 
-## Brand Colors (extra.css)
+The documentation pages carry no palette of their own. `asciidoc-site` ships `docs.css`,
+which lays the pages out and reads every colour, size and font from the site stylesheet's
+tokens. One stylesheet, one toggle, both for the hand-written pages and the docs.
 
-Override Material's CSS custom properties for branding:
+## Tokens the docs layout reads
 
 ```css
 :root {
-  --md-primary-fg-color: #2c3840;
-  --md-primary-fg-color--light: #3d4f5a;
-  --md-primary-fg-color--dark: #1e2a30;
-  --md-accent-fg-color: #26a69a;
+  color-scheme: light dark;
+  --color-bg: #fbf7f3;
+  --color-surface: #ffffff;
+  --color-text: #1f1714;
+  --color-muted: #5c4f49;
+  --color-accent: #b71e16;
+  --color-accent-hover: #9b1c16;
+  --color-on-accent: #ffffff;
+  --color-line: #e6ddd6;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+  --space-2: 0.5rem; --space-3: 1rem; --space-4: 1.5rem; --space-5: 2.5rem; --space-6: 4.5rem;
+  --radius: 0.625rem;
+  --measure: 42rem;
+  --page-max: 64rem;
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { /* dark values */ }
+}
+:root[data-theme="dark"] { /* the same dark values */ }
 ```
 
-## Landing Page Components
+Contrast: body text at 4.5:1 or better, large text and UI at 3:1, in both schemes. Check
+the accent against the background before changing a value.
 
-Use CSS classes for hero sections, feature grids, and quick-link buttons:
+## Class names shared with the hand-written pages
 
-```css
-/* Hero section */
-.md-typeset .hero {
-  text-align: center;
-  padding: 2rem 1rem;
-}
+The generated header, nav, toggle and footer use `site-header`, `brand`, `site-nav`,
+`theme-toggle` (`#theme-toggle` with `.icon-system`, `.icon-light`, `.icon-dark`),
+`skip-link`, `site-footer`, `site-footer-inner`. A site stylesheet that styles the landing
+page styles the docs for free.
 
-/* Feature grid — auto-wrap, responsive */
-.md-typeset .features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
-  margin: 2rem 0;
-}
+## The colour-scheme toggle
 
-/* Quick-link buttons */
-.md-typeset .links {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: 2rem 0;
-}
+- An inline early script in `<head>` reads `localStorage["pha-color-scheme"]` and sets
+  `document.documentElement.dataset.theme` before first paint.
+- `assets/js/theme.js` (deferred) wires `#theme-toggle`, a `<button hidden>` with three
+  inline SVGs. It cycles system → light → dark, stores the choice, and updates
+  `aria-label`. Without JS the button stays hidden and the OS preference applies.
+- `localStorage` is per origin, so the choice carries between the pages and the docs only
+  when both are served from the same origin.
 
-.md-typeset .links a.primary {
-  background: var(--md-primary-fg-color);
-  color: white;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.25rem;
-  font-weight: 600;
-  text-decoration: none;
-}
+## Diagrams in dark mode
 
-.md-typeset .links a.secondary {
-  border: 2px solid var(--md-primary-fg-color);
-  color: var(--md-primary-fg-color);
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.25rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-/* Dark mode override */
-[data-md-color-scheme="slate"] .md-typeset .links a.secondary {
-  border-color: var(--md-accent-fg-color);
-  color: var(--md-accent-fg-color);
-}
-```
-
-## Template Overrides
-
-For minimal customization, create `docs/overrides/main.html`:
-
-```html
-{% extends "base.html" %}
-```
-
-Only add blocks when you need to inject custom content (analytics, banners, etc.).
+PlantUML SVGs have a white background. They sit on a white card (`.diagram-zoom`) in both
+schemes rather than being inverted, so the colours in the diagram stay as drawn.

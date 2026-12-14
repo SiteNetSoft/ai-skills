@@ -1,112 +1,81 @@
 # Diagrams with PlantUML
 
-Use PlantUML for architecture diagrams following the C4 model (Context, Container, Component,
-Code). This gives you version-controlled, diffable diagram source instead of opaque image files.
+Architecture diagrams follow the C4 model (context, container, component) plus sequence
+diagrams for the flows that matter. The source is text, the SVG is committed, and CI
+checks that the two agree.
 
-## Directory Layout
+## Files
 
 ```
-docs/diagrams/
-├── src/              # .puml source files (version-controlled)
-├── out/              # Rendered .svg output (version-controlled)
-└── vendor/
-    └── C4-PlantUML/  # Vendored C4 library (git submodule or copy)
+docs/diagrams/c4-context.puml          → docs/modules/ROOT/images/c4-context.svg
+docs/diagrams/c4-container.puml
+docs/diagrams/c4-component-<part>.puml
+docs/diagrams/seq-<flow>.puml
 ```
 
-## C4 Context Diagram Example (C1)
+## C4 with the standard library
+
+PlantUML bundles C4; nothing is vendored:
 
 ```plantuml
-@startuml c1-system-context
-!pragma layout smetana
-!define RELATIVE_INCLUDE ""
-!include ../vendor/C4-PlantUML/C4_Context.puml
+@startuml c4-context
+!include <C4/C4_Context>
+title System context
 
-title System Name — System Context (C1)
+Person(user, "User", "Calls the REST API.")
+System(app, "Application", "What it does, in one line.")
+System_Ext(idp, "Keycloak", "Signs users in over OIDC.")
+System_Ext(db, "Database", "PostgreSQL")
 
-Person(user, "End User", "Interacts with the system")
-
-System(app, "Application", "Core system description")
-
-System_Ext(ext_api, "External API", "Third-party service")
-System_Ext(db, "Database", "PostgreSQL / MySQL")
-
-Rel(user, app, "Uses")
-Rel(app, ext_api, "Calls API")
-Rel(app, db, "Reads/writes data")
-
+Rel(user, app, "Calls", "HTTPS")
+Rel(app, idp, "Validates tokens")
+Rel(app, db, "Reads and writes")
 @enduml
 ```
 
-## Sequence Diagram Example
+| Level | Prefix | Include |
+|---|---|---|
+| Context | `c4-context` | `<C4/C4_Context>` |
+| Container | `c4-container` | `<C4/C4_Container>` |
+| Component | `c4-component-<part>` | `<C4/C4_Component>` |
+| Sequence | `seq-<flow>` | none |
 
-```plantuml
-@startuml seq-request-flow
+Name the diagram in `@startuml <name>`; that is the output file name.
 
-title Request Processing Flow
+## Rendering, and why the container
 
-skinparam sequenceArrowThickness 1.5
-skinparam sequenceParticipantBorderColor #444
+Text widths in the SVG come from the fonts of the machine that renders, so the same
+source gives different files on different machines. Everyone renders with the official
+image at the pinned version, so the committed SVG and CI's render match byte for byte:
 
-actor "User" as user
-participant "API Gateway" as gw
-participant "Auth Service" as auth
-participant "App Service" as app
-database "Database" as db
-
-== 1. Authentication ==
-user -> gw : POST /api/resource
-gw -> auth : Validate token
-auth --> gw : Token valid
-
-== 2. Processing ==
-gw -> app : Forward request
-app -> db : Query data
-db --> app : Result set
-app --> gw : JSON response
-gw --> user : 200 OK
-
-@enduml
+```sh
+curl -fsSLO https://raw.githubusercontent.com/SiteNetSoft/GitHub-Actions/master/render-diagrams/render.sh
+sh render.sh --source docs/diagrams --output docs/modules/ROOT/images --mode write
 ```
 
-## C4 Diagram Levels
+Works with docker or rootless podman. Commit the `.puml` and the `.svg` together.
 
-| Level | File Prefix | Include | Purpose |
-|-------|-------------|---------|---------|
-| C1 — Context | `c1-` | `C4_Context.puml` | System boundaries and external actors |
-| C2 — Container | `c2-` | `C4_Container.puml` | Applications, databases, services within the system |
-| C3 — Component | `c3-` | `C4_Component.puml` | Internal components within a container |
-| Sequence | `seq-` | (none) | Request/data flows between participants |
+In CI, `SiteNetSoft/GitHub-Actions/render-diagrams` runs in `check` mode and fails the
+build when a committed SVG is missing or stale. Bumping `plantuml-version` means
+re-rendering every diagram in that commit.
 
-## Rendering `.puml` to `.svg`
+## In the page
 
-```bash
-# Single file
-plantuml -tsvg docs/diagrams/src/c1-system-context.puml -o ../out/
+Every diagram has `alt` text and a text alternative that lists the elements and the
+relations, so a reader without the image gets the same facts:
 
-# All diagrams
-plantuml -tsvg docs/diagrams/src/*.puml -o ../out/
+```asciidoc
+image::c4-context.svg[System context diagram,align="center"]
+
+.Text alternative
+[%collapsible]
+====
+* The user calls the application over HTTPS.
+* The application validates tokens with Keycloak.
+* The application reads and writes the database.
+====
 ```
 
-- Use `!pragma layout smetana` for the built-in layout engine (no Graphviz dependency)
-- Always render to SVG — scales cleanly and supports dark mode
-- Vendor the C4-PlantUML library locally (don't use remote `!include` URLs)
-- Name files to match the diagram level: `c1-`, `c2-`, `c3-`, `seq-`
-
-## Referencing in Markdown
-
-```markdown
-![System Context](diagrams/out/c1-system-context.svg)
-```
-
-## Adding to the Makefile
-
-```makefile
-diagrams: ## Render all PlantUML diagrams to SVG
-	plantuml -tsvg docs/diagrams/src/*.puml -o ../out/
-```
-
-## Sources
-
-- [PlantUML](https://plantuml.com/)
-- [C4-PlantUML](https://github.com/plantuml-stdlib/C4-PlantUML)
-- [C4 Model](https://c4model.com/)
+The converter wraps block images in a button that opens them full size in a `<dialog>`.
+Diagrams sit on a white card in both colour schemes because PlantUML bakes a white
+background into the SVG.

@@ -1,19 +1,23 @@
-# Quality Checklist
+# Quality checklist
 
 Before merging documentation changes:
 
-1. `mkdocs build --strict` passes with no warnings
-2. All internal links resolve (strict mode catches this)
-3. Every new page is added to `nav:` in `mkdocs.yml`
-4. Code blocks have language tags
-5. Images have alt text
-6. No orphan pages (pages not reachable from nav)
-7. Frontmatter `description` is set on every page
-8. Local dev server (`mkdocs serve`) renders correctly
+1. `render-diagrams` check mode passes: every `.svg` matches its `.puml`, rendered with
+   the pinned version.
+2. `asciidoc-site` renders with no link-check failure (every xref and fragment resolves,
+   every nav entry exists).
+3. The Nu HTML Checker reports nothing on the output (`--also-check-css`).
+4. Every page has one `h1`, a `:page-type:` and a one-sentence `:description:`.
+5. Every code block names its language.
+6. Every image has `alt`; every diagram has a text alternative.
+7. New pages are in `nav.adoc`.
+8. Both colour schemes checked at a phone width and a desktop width.
+9. No request leaves the origin at runtime (no CDN, fonts or analytics).
 
 ## Sources
 
-- [MkDocs Documentation](https://www.mkdocs.org/)
-- [Material for MkDocs](https://squidfunnel.github.io/mkdocs-material/)
-- [PyMdown Extensions](https://facelessuser.github.io/pymdown-extensions/)
-- [GitHub Pages Documentation](https://docs.github.com/en/pages)
+- [Asciidoctor](https://docs.asciidoctor.org/)
+- [Antora page and module layout](https://docs.antora.org/antora/latest/standard-directories/)
+- [C4-PlantUML](https://github.com/plantuml-stdlib/C4-PlantUML)
+- [GitHub Pages](https://docs.github.com/en/pages)
+- [SiteNetSoft/GitHub-Actions](https://github.com/SiteNetSoft/GitHub-Actions)
