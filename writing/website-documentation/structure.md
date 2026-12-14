@@ -1,44 +1,62 @@
-# Project Structure
+# Project structure
 
-## Directory Layout
+## Layout in the project repository
 
 ```
-project-root/
-├── docs/
-│   ├── assets/           # Logo, favicon, extra.css
-│   ├── overrides/        # Jinja2 template overrides (extend base.html)
-│   ├── index.md          # Homepage
-│   └── <section>/        # One directory per nav section
-│       ├── overview.md
-│       └── <topic>.md
-├── .github/workflows/
-│   └── deploy.yml        # CI/CD for GitHub Pages
-├── mkdocs.yml            # Main configuration
-├── requirements.txt      # Python dependencies
-├── Makefile              # Dev commands (start, build)
-├── CNAME                 # Custom domain (if applicable)
-└── README.md             # Quick setup for contributors
+docs/
+  antora.yml                  name, title, version: dev, nav: [modules/ROOT/nav.adoc]
+  modules/ROOT/
+    nav.adoc                  ordered list of xrefs; ** nests a page under the one above
+    pages/
+      index.adoc              landing page (tutorial or overview)
+      <topic>.adoc            one page per topic
+    images/
+      <diagram>.svg           rendered diagrams, committed
+  diagrams/
+    <diagram>.puml            diagram sources
+  design/                     specs and plans (not published)
 ```
 
-## Key Rules
+`antora.yml`:
 
-- Keep all source content in `docs/` — never edit `site/` (generated output)
-- One Markdown file per topic — no mega-files
-- Group related pages into subdirectories matching nav sections
-- Put static assets (images, CSS, SVGs) in `docs/assets/`
-- Add `site/` to `.gitignore`
+```yaml
+name: my-project
+title: My Project
+version: dev
+nav:
+  - modules/ROOT/nav.adoc
+```
+
+`nav.adoc`:
+
+```asciidoc
+* xref:index.adoc[Getting started]
+* xref:install.adoc[Install]
+* xref:architecture.adoc[Architecture]
+** xref:security.adoc[Security]
+* xref:configuration.adoc[Configuration reference]
+```
+
+## Rules
+
+- Everything under `docs/` is source. The rendered site is written to `_out/` by the
+  workflow and is in `.gitignore`.
+- One `.adoc` per topic. Names in lower-case kebab-case: `rest-api.adoc`,
+  `sunseterp-vs-ofbiz.adoc`.
+- The page file name is the URL: `install.adoc` becomes `/docs/install.html`. Renaming a
+  page breaks links; do it with intent.
+- Without an `index.adoc`, the converter generates a landing page that lists the nav with
+  each page's `:description:`. Write a real one when the project has a getting-started
+  story.
+- Diagram source and rendered SVG share a base name: `diagrams/c4-context.puml` renders to
+  `modules/ROOT/images/c4-context.svg`.
+- Versioned docs are not part of this setup. `/docs/` is the latest; `/docs/<version>/` is
+  reserved for later.
 
 ## .gitignore
 
 ```gitignore
-site/
-.venv/
-__pycache__/
-*.pyc
+_out/
+_src/
+node_modules/
 ```
-
-## File Naming
-
-- Lowercase, hyphen-separated: `api-gateway.md`, `getting-started.md`
-- Match the conceptual hierarchy: `application-cache-redis.md` for nested topics
-- Keep names short but descriptive
